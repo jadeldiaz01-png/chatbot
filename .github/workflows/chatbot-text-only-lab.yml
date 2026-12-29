@@ -1,0 +1,34 @@
+name: Chatbot text-only lab (no deployment)
+on:
+  pull_request:
+    paths:
+      - 'labs/chatbot_text_only/**'
+      - '.github/workflows/chatbot-text-only-lab.yml'
+permissions:
+  contents: read
+concurrency:
+  group: chatbot-text-only-lab-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: labs/chatbot_text_only
+    steps:
+      - name: Checkout reviewed candidate source for testing
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install exact public dependencies
+        run: |
+          set -eu
+          python3.12 -m venv .venv
+          .venv/bin/python -m pip --disable-pip-version-check install --require-hashes --only-binary=:all: -r text-only-study-runtime.lock
+          .venv/bin/python -m pip --disable-pip-version-check check
+      - name: Run simulated-provider tests only
+        run: |
+          set -eu
+          .venv/bin/python -m unittest test_core test_web_lab test_concurrency
