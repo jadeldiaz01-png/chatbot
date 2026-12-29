@@ -155,6 +155,18 @@ jobs:
           )
           echo RELEASE_EVIDENCE=PASS
 
+      - name: Upload separate release metadata
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: chatbot-runtime-metadata-${{ env.EXPECTED_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            release-evidence/release.json
+            release-evidence/sbom.cdx.json
+            release-evidence/requirements.lock
+            release-evidence/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Upload immutable release evidence
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
